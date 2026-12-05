@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12493f">
+  <title>DataClue · Data import</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="sales-charts.css">
+  <link rel="stylesheet" href="dashboard.css?v=2">
+  <script defer src="csv.js?v=2"></script>
+  <script defer src="mapping.js?v=2"></script>
+  <script defer src="cleaning.js?v=3"></script>
+  <script defer src="preparation.js?v=5"></script>
+  <script defer src="analytics.js?v=5"></script>
+  <script defer src="sales-charts.js"></script>
+  <script defer src="dashboard-data.js?v=3"></script>
+  <script defer src="projects.js?v=2"></script>
+  <script defer src="downloads.js?v=1"></script>
+  <script defer src="tableau-export.js?v=1"></script>
+  <script defer src="dashboard-widgets.js?v=4"></script>
+  <script defer src="sales-report.js?v=7"></script>
+  <script defer src="app.js?v=4"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+      <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18m-12 0v10m-6-5h18"/></symbol>
+      <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 15V4m-4 4 4-4 4 4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v6h5M8 13h8m-8 3h6"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9.5 9 5 9-5M3 17l9 5 9-5"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h3m4 0h11"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+      <symbol id="i-analysis" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/></symbol>
+      <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M3 10h18m-11 0v10"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9"/><path d="m21 21 6 6M9 16l4-4 3 2 3-4"/></svg>
+        </span>
+        <span class="brand-name">DataClue</span>
+      </div>
+      <span class="private-label"><svg class="icon"><use href="#i-lock"/></svg> On-device processing</span>
+    </header>
+    <main class="wrap">
+      <div id="import-view">
+      <div class="page-head page-head-actions">
+        <div>
+          <h1 class="page-title">Import sales data</h1>
+          <p class="lede">Bring in your sales records and check the rows before you build a report.</p>
+        </div>
+        <div class="stage-actions">
+          <button class="btn btn-secondary" id="open-preparation" type="button"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Map and clean</button>
+          <button class="btn btn-primary" id="analyze-import" type="button"><svg class="icon" aria-hidden="true"><use href="#i-analysis"/></svg>Analyze sales</button>
+        </div>
+      </div>
+      <div class="workbench">
+        <section class="panel import-panel" aria-labelledby="source-title">
+          <div class="panel-heading"><svg class="panel-icon icon"><use href="#i-import"/></svg><h2 class="panel-title" id="source-title">Data source</h2></div>
+          <div class="tabs" role="tablist" aria-label="Input method">
+            <button type="button" class="tab" id="tab-file" role="tab" aria-selected="true" aria-controls="pane-file">CSV file</button>
+            <button type="button" class="tab" id="tab-paste" role="tab" aria-selected="false" aria-controls="pane-paste" tabindex="-1">Paste data</button>
+          </div>
+          <div class="input-pane" id="pane-file" role="tabpanel" aria-labelledby="tab-file">
+            <div class="dropzone" id="dropzone">
+              <span class="upload-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+              <strong class="drop-label">Drop a CSV here</strong>
+              <span class="hint">CSV or TSV · up to 8 MiB</span>
+              <button type="button" id="choose-file" class="btn btn-primary">Choose file</button>
+              <input id="file-input" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+            </div>
+          </div>
+          <div class="input-pane" id="pane-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+            <label for="paste-text" class="input-label">Rows with a header</label>
+            <textarea class="paste-input" id="paste-text" rows="5" spellcheck="false" placeholder="Order ID,Product,Units&#10;001,Mug,2"></textarea>
+            <button type="button" id="preview-paste" class="btn btn-primary">Preview rows</button>
+          </div>
+          <div class="delimiter-field">
+            <label class="input-label" for="delimiter">Column separator</label>
+            <select class="select" id="delimiter">
+              <option value="auto">Detect automatically</option>
+              <option value=",">Comma (,)</option>
+              <option value=";">Semicolon (;)</option>
+              <option value="tab">Tab</option>
+            </select>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+          <hr class="rule">
+          <button id="sample" class="sample-button" type="button">
+            <span class="sample-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <span class="sample-copy"><span class="sample-title">Load sample sales</span><span class="sample-subtitle">Explore a small retail dataset</span></span>
+          </button>
+          <div class="resume-project">
+            <h3 class="panel-title">Open a saved dashboard</h3>
+            <div class="project-actions">
+              <button id="resume-project" type="button" class="btn btn-secondary">Open browser save</button>
+              <button id="choose-project" type="button" class="btn btn-secondary">Open project file</button>
+              <input id="project-file" type="file" accept=".dataclue,.json,application/json" hidden>
+            </div>
+            <p class="hint" role="status" id="project-open-status"></p>
+          </div>
+        </section>
+        <section class="panel preview-panel" aria-labelledby="preview-title" aria-busy="false">
+          <div class="preview-top">
+            <div class="panel-heading"><svg class="panel-icon icon"><use href="#i-sheet"/></svg><h2 class="panel-title" id="preview-title">Data preview</h2></div>
+            <span id="source-name" class="file-meta"></span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="metric-label">Data rows</span><strong class="metric-value" id="row-count">—</strong></div>
+            <div class="metric"><span class="metric-label">Columns</span><strong class="metric-value" id="column-count">—</strong></div>
+            <div class="metric"><span class="metric-label">Empty cells</span><strong class="metric-value" id="empty-count">—</strong></div>
+          </div>
+          <ul class="notice-list" id="issues" aria-label="Import notes" hidden></ul>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data preview">
+            <table class="data-table">
+              <caption class="visually-hidden" id="caption">Imported rows</caption>
+              <thead id="preview-head"></thead><tbody id="preview-body"></tbody>
+            </table>
+          </div>
+          <div class="preview-footer">
+            <span class="hint" id="range" aria-live="polite"></span>
+            <div class="pager"><button class="btn btn-secondary" id="previous" type="button">Previous</button><button class="btn btn-secondary" id="next" type="button">Next</button></div>
+          </div>
+          <div class="preview-footer" id="column-nav" hidden>
+            <span class="hint" id="column-range" aria-live="polite"></span>
+            <div class="pager"><button class="btn btn-secondary" id="previous-cols" type="button">Previous columns</button><button class="btn btn-secondary" id="next-cols" type="button">Next columns</button></div>
+          </div>
+        </section>
+      </div>
+      </div>
+
+      <div id="preparation-view" hidden>
+        <div class="page-head">
+          <div class="prep-navigation">
+            <button type="button" class="btn btn-secondary" id="back-import">Back to import</button>
+            <span class="prep-source"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span id="prep-source"></span></span>
+          </div>
+          <h1 class="page-title" id="preparation-title" tabindex="-1">Map and clean sales data</h1>
+          <p class="lede">Match the columns from your file, then review the values you want to change.</p>
+        </div>
+        <section class="panel mapping-panel" aria-labelledby="mapping-title">
+          <div class="panel-heading">
+            <svg class="panel-icon icon" aria-hidden="true"><use href="#i-map"/></svg>
+            <h2 class="panel-title" id="mapping-title">Column mapping</h2>
+          </div>
+          <div class="mapping-grid">
+            <div class="mapping-fields" id="mapping-fields"></div>
+            <div class="map-field">
+              <label class="input-label" for="date-order">Date interpretation</label>
+              <select class="select" id="date-order" aria-describedby="date-order-help">
+                <option value="auto">Automatic</option>
+                <option value="dmy">Day first (DD/MM/YYYY)</option>
+                <option value="mdy">Month first (MM/DD/YYYY)</option>
+              </select>
+              <p class="map-example" id="date-order-help">Automatic flags dates that could be read two ways.</p>
+            </div>
+          </div>
+          <div class="mapping-actions">
+            <button class="btn btn-primary" type="button" id="review-cleaning">Review cleaning</button>
+            <button class="btn btn-primary" type="button" id="view-cleaned" hidden>View cleaned data</button>
+            <button class="btn btn-secondary" type="button" id="undo-cleaning" hidden>Undo cleaning</button>
+            <button class="btn btn-secondary" type="button" id="analyze-prep"><svg class="icon" aria-hidden="true"><use href="#i-analysis"/></svg>Analyze sales</button>
+          </div>
+        </section>
+        <p class="status prep-status" role="status" aria-live="polite" id="review-status"></p>
+
+        <div class="review-results" id="review-results" hidden>
+          <section class="panel review-panel" aria-labelledby="changes-title">
+            <header class="review-heading">
+              <h2 class="panel-title" id="changes-title">Suggested changes</h2>
+              <span class="review-count" id="change-count"></span>
+            </header>
+            <div class="review-intro">
+              <p class="hint">Compare the original and proposed values. Select the changes to apply.</p>
+              <label class="choose-all"><input type="checkbox" id="select-all">Select all changes</label>
+            </div>
+            <ul class="change-list" id="change-list"></ul>
+            <div class="preview-footer review-pager" id="changes-pager">
+              <span class="hint" id="changes-range" aria-live="polite"></span>
+              <div class="pager">
+                <button class="btn btn-secondary" type="button" id="changes-prev" aria-label="Previous changes">Previous</button>
+                <button class="btn btn-secondary" type="button" id="changes-next" aria-label="Next changes">Next</button>
+              </div>
+            </div>
+            <div class="apply-actions">
+              <button class="btn btn-primary" type="button" id="apply-cleaning">Apply selected changes</button>
+            </div>
+          </section>
+
+          <section class="panel review-panel" aria-labelledby="findings-title">
+            <header class="review-heading">
+              <h2 class="panel-title" id="findings-title">Items to check</h2>
+              <span class="review-count finding-count" id="finding-count"></span>
+            </header>
+            <div class="review-intro">
+              <p class="hint">Inspect flagged values and possible duplicates. Cleaning keeps every source row.</p>
+            </div>
+            <ul class="finding-list" id="finding-list"></ul>
+            <div class="preview-footer review-pager" id="findings-pager">
+              <span class="hint" id="findings-range" aria-live="polite"></span>
+              <div class="pager">
+                <button class="btn btn-secondary" type="button" id="findings-prev" aria-label="Previous items to check">Previous</button>
+                <button class="btn btn-secondary" type="button" id="findings-next" aria-label="Next items to check">Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div id="analysis-view" hidden>
+        <div class="page-head">
+          <div class="prep-navigation">
+            <div class="stage-actions">
+              <button class="btn btn-secondary" type="button" id="analysis-back">Back to mapping</button>
+              <button class="btn btn-plain" type="button" id="analysis-import">Data preview</button>
+            </div>
+            <span class="prep-source"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span id="analysis-source"></span></span>
+          </div>
+          <div class="page-head-actions">
+            <div>
+              <h1 class="page-title" id="analysis-title" tabindex="-1">Sales analysis</h1>
+              <p class="lede">Use the sales amount for each row and one currency throughout the file.</p>
+            </div>
+            <button class="btn btn-primary" id="open-dashboard" type="button"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Build dashboard</button>
+          </div>
+        </div>
+        <section class="panel analysis-settings" id="analysis-settings" aria-label="Report settings">
+          <div class="report-field">
+            <label class="input-label" for="sales-period">Reporting period</label>
+            <select class="select" id="sales-period">
+              <option value="all">All rows</option>
+              <option value="7">Latest 7 days</option>
+              <option value="30">Latest 30 days</option>
+            </select>
+          </div>
+          <div class="report-field" id="refund-field">
+            <label class="input-label" for="refund-mode">Refund treatment</label>
+            <select class="select" id="refund-mode">
+              <option value="net">Sales amount already net</option>
+              <option value="subtract">Subtract separate refunds</option>
+            </select>
+          </div>
+          <div class="report-field">
+            <label class="input-label" id="group-label" for="group-column">Break down by</label>
+            <select class="select" id="group-column"></select>
+            <input class="select" id="group-number" type="number" min="1" step="1" inputmode="numeric"
+                   aria-label="Break down by column number" placeholder="Column number" hidden>
+          </div>
+        </section>
+        <p class="status prep-status" id="report-message" role="status"></p>
+        <div id="analysis-body">
+          <section class="sales-summary" aria-labelledby="sales-summary-title">
+            <div class="summary-heading">
+              <h2 class="panel-title" id="sales-summary-title">Sales totals</h2>
+              <p class="hint" id="period-description"></p>
+            </div>
+            <dl class="sales-kpis">
+              <div class="panel sales-kpi sales-kpi-primary">
+                <dt>Net sales</dt><dd id="kpi-net"></dd><dd class="kpi-change" id="diff-net"></dd>
+              </div>
+              <div class="panel sales-kpi">
+                <dt>Orders</dt><dd id="kpi-orders"></dd><dd class="kpi-change" id="diff-orders"></dd>
+              </div>
+              <div class="panel sales-kpi">
+                <dt>Average order value</dt><dd id="kpi-aov"></dd><dd class="kpi-change" id="diff-aov"></dd>
+              </div>
+            </dl>
+            <p class="hint" id="coverage-note"></p>
+          </section>
+          <section class="panel sales-explorer" aria-label="Explore sales">
+            <div class="explore-controls">
+              <div class="report-field">
+                <label class="input-label" for="question-view">Business question</label>
+                <select class="select" id="question-view">
+                  <option value="trend">How are sales changing?</option>
+                  <option value="groups">Which groups contributed most?</option>
+                  <option value="rows">Which rows are included?</option>
+                </select>
+              </div>
+              <div class="report-field" id="chart-field">
+                <label class="input-label" for="chart-type">Chart type</label>
+                <select class="select" id="chart-type">
+                  <option value="line">Line chart</option>
+                  <option value="bar">Bar chart</option>
+                  <option value="pie">Pie chart</option>
+                  <option value="table">Table</option>
+                </select>
+              </div>
+            </div>
+            <div id="chart-content"></div>
+            <div id="group-comparison"></div>
+            <div id="rows-panel" hidden>
+              <div class="trace-toolbar report-field">
+                <label class="input-label" for="row-scope">Rows to inspect</label>
+                <select class="select" id="row-scope">
+                  <option value="current">Current period</option>
+                  <option value="previous">Previous period</option>
+                  <option value="excluded">Excluded rows</option>
+                  <option value="outside">Outside the periods</option>
+                  <option value="all">All source rows</option>
+                </select>
+              </div>
+              <div id="trace-context"></div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable source rows">
+                <table class="data-table trace-table">
+                  <caption class="visually-hidden">Source rows used to reconcile sales</caption>
+                  <thead id="trace-head"></thead><tbody id="trace-body"></tbody>
+                </table>
+              </div>
+              <div class="preview-footer">
+                <span class="hint" id="trace-range" aria-live="polite"></span>
+                <div class="pager">
+                  <button class="btn btn-secondary" id="trace-prev" type="button">Previous rows</button>
+                  <button class="btn btn-secondary" id="trace-next" type="button">Next rows</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <details class="panel report-notes">
+            <summary>How totals are calculated</summary>
+            <div id="report-method"></div>
+          </details>
+        </div>
+      </div>
+      <div id="dashboard-view" hidden>
+        <div class="page-head">
+          <div class="prep-navigation">
+            <button class="btn btn-secondary" id="dashboard-back" type="button">Back to sales analysis</button>
+            <span class="prep-source"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span id="dashboard-source"></span></span>
+          </div>
+          <h1 class="page-title" id="dashboard-title" tabindex="-1">Sales dashboard</h1>
+          <p class="lede">Filter your sales, then select a total or chart value to see the rows behind it.</p>
+        </div>
+
+        <details class="panel project-tools">
+          <summary>Save and export</summary>
+          <div class="project-options">
+            <section aria-labelledby="project-save-title">
+              <h2 class="panel-title" id="project-save-title">Save dashboard</h2>
+              <label for="dashboard-project-name" class="input-label">Project name</label>
+              <input type="text" class="select" id="dashboard-project-name" maxlength="255" required>
+              <p class="hint">Save here to replace this browser’s last dashboard. A project file keeps a portable copy of your source data, cleaning choices and dashboard.</p>
+              <div class="project-actions">
+                <button class="btn btn-primary" id="dashboard-save-local" type="button">Save in this browser</button>
+                <button class="btn btn-secondary" id="dashboard-save-file" type="button">Download project</button>
+              </div>
+            </section>
+            <section aria-labelledby="project-export-title">
+              <h2 class="panel-title" id="project-export-title">Export results</h2>
+              <p class="hint">The full CSV includes every preview row. The filtered CSV and workbook include every row used in the dashboard totals.</p>
+              <div class="project-actions">
+                <button class="btn btn-secondary" id="dashboard-export-preview" type="button">Full data CSV</button>
+                <button class="btn btn-secondary" id="dashboard-export-filtered" type="button">Filtered sales CSV</button>
+                <button class="btn btn-secondary" id="dashboard-export-tableau" type="button">Tableau workbook (.twbx)</button>
+              </div>
+              <p class="hint">The Tableau 2026.2 workbook includes a net sales total and a breakdown by group. CSV downloads prefix formula-like text with an apostrophe.</p>
+            </section>
+          </div>
+          <p class="project-feedback" id="dashboard-save-status" role="status"></p>
+        </details>
+
+        <section class="panel dashboard-controls" aria-labelledby="dashboard-filters-title">
+          <div class="dashboard-control-heading">
+            <h2 class="panel-title" id="dashboard-filters-title">Dashboard filters</h2>
+            <button class="btn btn-plain" id="dashboard-clear" type="button">Clear filters</button>
+          </div>
+          <div class="dashboard-filter-fields">
+            <div class="report-field">
+              <label class="input-label" for="dashboard-date-from">From date</label>
+              <input class="select" id="dashboard-date-from" type="date" aria-describedby="dashboard-date-error">
+            </div>
+            <div class="report-field">
+              <label class="input-label" for="dashboard-date-to">To date</label>
+              <input class="select" id="dashboard-date-to" type="date" aria-describedby="dashboard-date-error">
+            </div>
+            <div class="report-field">
+              <label class="input-label" id="dashboard-category-label" for="dashboard-category">Category</label>
+              <input class="select" id="dashboard-category-search" type="search" aria-label="Find a category" placeholder="Find a category" hidden>
+              <select class="select" id="dashboard-category"></select>
+            </div>
+          </div>
+          <p class="dashboard-date-error" id="dashboard-date-error" role="alert" hidden></p>
+          <p class="hint dashboard-filter-status" id="dashboard-filter-status" role="status"></p>
+          <details class="dashboard-layout-controls">
+            <summary>Choose dashboard panels</summary>
+            <fieldset class="dashboard-panel-choices">
+              <legend class="visually-hidden">Visible panels</legend>
+              <label><input id="dashboard-toggle-kpis" type="checkbox" data-dashboard-widget="kpis" aria-controls="dashboard-panel-kpis" checked>Sales totals</label>
+              <label><input id="dashboard-toggle-trend" type="checkbox" data-dashboard-widget="trend" aria-controls="dashboard-panel-trend" checked>Sales trend</label>
+              <label><input id="dashboard-toggle-breakdown" type="checkbox" data-dashboard-widget="breakdown" aria-controls="dashboard-panel-breakdown" checked>Sales breakdown</label>
+              <label><input id="dashboard-toggle-records" type="checkbox" data-dashboard-widget="records" aria-controls="dashboard-panel-records" checked>Source records</label>
+            </fieldset>
+          </details>
+        </section>
+
+        <p class="panel dashboard-empty" id="dashboard-empty-layout" hidden>Open “Choose dashboard panels” and select a panel to display.</p>
+        <section id="dashboard-panel-kpis" aria-labelledby="dashboard-kpis-title">
+          <h2 class="visually-hidden" id="dashboard-kpis-title">Sales totals</h2>
+          <div class="dashboard-kpis">
+            <button class="panel dashboard-kpi dashboard-kpi-primary" id="dashboard-net" type="button" aria-controls="dashboard-panel-records">
+              <span class="dashboard-kpi-label">Net sales<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <strong id="dashboard-net-value"></strong>
+            </button>
+            <button class="panel dashboard-kpi" id="dashboard-orders" type="button" aria-controls="dashboard-panel-records">
+              <span class="dashboard-kpi-label">Orders<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <strong id="dashboard-orders-value"></strong>
+            </button>
+            <button class="panel dashboard-kpi" id="dashboard-aov" type="button" aria-controls="dashboard-panel-records">
+              <span class="dashboard-kpi-label">Average order value<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <strong id="dashboard-aov-value"></strong>
+            </button>
+          </div>
+        </section>
+
+        <div class="dashboard-charts">
+          <section class="panel dashboard-chart-panel" id="dashboard-panel-trend" aria-labelledby="dashboard-trend-title">
+            <div class="dashboard-chart-heading">
+              <h2 class="panel-title" id="dashboard-trend-title">Sales over time</h2>
+              <label class="visually-hidden" for="dashboard-trend-type">Sales trend chart type</label>
+              <select class="select" id="dashboard-trend-type">
+                <option value="line">Line chart</option><option value="table">Table</option>
+              </select>
+            </div>
+            <div id="dashboard-trend"></div>
+          </section>
+          <section class="panel dashboard-chart-panel" id="dashboard-panel-breakdown" aria-labelledby="dashboard-breakdown-title">
+            <div class="dashboard-chart-heading">
+              <h2 class="panel-title" id="dashboard-breakdown-title">Sales by category</h2>
+              <label class="visually-hidden" for="dashboard-breakdown-type">Sales breakdown chart type</label>
+              <select class="select" id="dashboard-breakdown-type">
+                <option value="bar">Bar chart</option><option value="pie">Pie chart</option><option value="table">Table</option>
+              </select>
+            </div>
+            <div id="dashboard-breakdown"></div>
+          </section>
+        </div>
+
+        <section class="panel dashboard-records" id="dashboard-panel-records" aria-labelledby="dashboard-records-title">
+          <header class="dashboard-records-heading">
+            <div>
+              <h2 class="panel-title" id="dashboard-records-title" tabindex="-1">Source records</h2>
+              <p class="hint" id="dashboard-records-summary"></p>
+            </div>
+            <button class="btn btn-secondary" id="dashboard-records-reset" type="button" hidden>Show all filtered rows</button>
+          </header>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Scrollable dashboard records">
+            <table class="data-table trace-table">
+              <caption class="visually-hidden">Source records for the selected dashboard figures</caption>
+              <thead id="dashboard-records-head"></thead><tbody id="dashboard-records-body"></tbody>
+            </table>
+          </div>
+          <div class="preview-footer">
+            <span class="hint" id="dashboard-records-page" aria-live="polite"></span>
+            <div class="pager">
+              <button class="btn btn-secondary" id="dashboard-records-prev" type="button">Previous rows</button>
+              <button class="btn btn-secondary" id="dashboard-records-next" type="button">Next rows</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
