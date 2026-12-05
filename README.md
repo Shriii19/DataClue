@@ -29,6 +29,15 @@ Map a **sales amount** to calculate net sales. Add an **order ID** for distinct 
 
 If the file has a separate refund column, choose **Sales amount already net** when refunds are already reflected in the sales amount. Choose **Subtract separate refunds** to deduct the absolute value of each refund. **Inspect excluded rows** explains which records were left out of a calculation and why.
 
+## Run the report with next week's file
+
+1. Open your dashboard, or restore it from a browser save or project file. Expand **Run this report again** and select **Choose next sales file**.
+2. Review the column matches. DataClue matches unique, unchanged headings and asks you to identify renamed columns. It flags overlapping date ranges. For a seven- or thirty-day report, choose whether to follow the latest dates or keep the current date filter.
+3. Select the cleaning rules you want to apply to matching cells. If a previously approved rule has no matches this week, leave it checked to keep it for a later file. If your selected category is missing, you can cancel or explicitly switch to all categories.
+4. Select **Replace data and run report**. Every total now uses the new export alone, including when it repeats orders from the earlier file. Save the refreshed project if you want to reopen it later.
+
+To try this with the sample, follow **Try the sample** above and choose [the next weekly export](./tests/sample-sales-next-week.csv). Match the old **Category** column to **Department**, keep the latest seven days, and apply the suggested amount cleanup. The files overlap on 9 August. The refreshed **Home** total is **₹5,000.00** across **2 orders**, averaging **₹2,500.00**. Open the net sales total to see the three lines. Two belong to order `00121`.
+
 ## Save and export
 
 Open **Save and export** on the dashboard. Date and category filters apply across its charts, totals, and source records.
@@ -39,6 +48,7 @@ Open **Save and export** on the dashboard. Date and category filters apply acros
 | **Download project** | A portable `.dataclue.json` file containing the original data, approved cleaning changes, mappings, filters, and chart settings. Restore it with **Open project file**. |
 | **Full data CSV** | Every row and column in the current preview, including rows excluded from sales totals. Applied cleaning changes appear in the file. |
 | **Filtered sales CSV** | Every row contributing to the filtered dashboard totals, with its source row number and calculated net sales. |
+| **Download dashboard (.html)** | A single file you can open offline. It keeps the current filters and chart choices. Select a total or chart value to inspect the contributing rows and their mapped fields. |
 | **Tableau workbook (.twbx)** | A packaged Tableau 2026.2 workbook with the filtered data and two worksheets, **Total net sales** and **Sales by group**. |
 
 ## Run the tests
@@ -49,4 +59,16 @@ With Node.js installed, run the built-in test runner from the project folder.
 node --test
 ```
 
-The [test suite](./tests/) covers parsing, mapping, cleaning, refund calculations, chart and dashboard totals, project round-trips, and CSV and Tableau exports. Tableau tests check the workbook archive and its embedded data. Visual rendering in Tableau Desktop is a separate manual check.
+The [test suite](./tests/) covers parsing, mapping, cleaning, refund calculations, dashboard totals, project round-trips, repeat imports, and CSV, HTML and Tableau exports. Tableau tests check the workbook archive and its embedded data. Visual rendering in Tableau Desktop is a separate manual check.
+
+To measure processing time on your computer, run the synthetic benchmark from the same folder.
+
+```sh
+node bench/bench-sales.cjs
+```
+
+It runs 1,400, 14,000 and 70,000 sales lines through import, mapping, cleaning, analysis and a filtered dashboard. It checks the resulting totals and reports the median of three runs. Browser rendering and time spent reviewing the data are outside this measurement.
+
+## Pilot with shop owners
+
+For each of three participating owners, use two consecutive sales exports on their own computer. Agree on how refunds count, then check one week's net sales, distinct order count and one category against their own records. Have the owner run the second export and reopen the downloaded HTML without assistance. Time the largest file they typically use, from choosing the file until the dashboard is ready. Record any mismatch and one business decision they could make from the report.
