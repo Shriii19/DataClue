@@ -96,7 +96,14 @@
     return result;
   }
 
-  const api = { inspect, apply, readDate };
+  function validRule(role, reason) {
+    if (!Object.hasOwn(fieldNames, role)) return false;
+    return reason === "Trim surrounding whitespace" ||
+      (role === "date" && reason === "Use YYYY-MM-DD") ||
+      (["amount", "refund"].includes(role) && reason === "Remove thousands separators");
+  }
+
+  const api = { inspect, apply, readDate, validRule };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.TallyCleaning = api;
 })();
