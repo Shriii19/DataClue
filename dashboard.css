@@ -16,6 +16,23 @@
 .project-options .panel-title { margin-bottom: .65rem; }
 .project-options input.select { width: 100%; appearance: auto; background-image: none; }
 .project-options .hint { margin: .55rem 0; }
+.refresh-content { padding: 0 var(--dashboard-inset) var(--dashboard-inset); }
+.refresh-content > .hint { margin: 0 0 .75rem; }
+#refresh-message { white-space: pre-line; overflow-wrap: anywhere; }
+#refresh-message:empty { display: none; }
+#refresh-review { padding-top: .75rem; border-top: 1px solid var(--line); }
+#refresh-mapping label, #refresh-cleaning label { display: block; margin: .5rem 0; }
+#refresh-mapping :is(select, input), #refresh-cleaning select {
+  max-width: 100%;
+  padding: .4rem .6rem;
+  border: 1px solid #acbfb5;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+#refresh-review :is(p, label) { overflow-wrap: anywhere; }
+#refresh-cleaning input[type="checkbox"] { accent-color: var(--accent); }
 .project-feedback:not(:empty) { margin: 0; padding: .75rem var(--dashboard-inset); border-top: 1px solid var(--line); }
 .project-feedback:empty, #project-open-status:empty { display: none; }
 .project-feedback.error { color: #952e29; }
