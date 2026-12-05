@@ -11,6 +11,10 @@
     return [words.at(-1), words[0]].find(word => currencies.has(word)) || "";
   }
 
+  function columnCurrency(dataset, column) {
+    return headerCurrency(dataset.headers[column]) || dataset.currencyByColumn?.[column] || "";
+  }
+
   function compareDates(left, right) {
     // Months and days have fixed widths. HTML date inputs allow a longer year.
     if (left.length !== right.length) {
@@ -183,7 +187,7 @@
     return { current, previous, groups, timeline };
   }
 
-  const api = { build, formatMoney, summarizeEntries, headerCurrency, compareDates };
+  const api = { build, formatMoney, summarizeEntries, headerCurrency, columnCurrency, compareDates };
   if (commonJS) module.exports = api;
   else globalThis.TallyAnalytics = api;
 })();
