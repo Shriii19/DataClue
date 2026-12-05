@@ -115,16 +115,19 @@
     target.focus();
   }
 
-  function accept(source, announce = true, project = null) {
+  function accept(source, announce = true, project = null, reviewed = null) {
     candidate = source;
     const delimiter = project ? project.source.delimiter : separator.value === "tab" ? "\t" : separator.value;
-    const result = TallyCSV.parse(source.text, { delimiter });
+    const result = reviewed || TallyCSV.parse(source.text, { delimiter });
     const error = result.issues.find(issue => issue.severity === "error");
     if (error) {
       failed(error.message);
       return;
     }
-    active = { ...result, name: source.name, source: { name: source.name, text: source.text, delimiter: result.delimiter }, projectName: project?.name };
+    if (!reviewed) refresh.reset();
+    active = { ...result, name: source.name, source: { name: source.name, text: source.text, delimiter: result.delimiter },
+      projectName: project?.name, cleaningRules: project?.cleaningRules, ruleMapping: project?.mapping,
+      currencyByColumn: project?.currencyByColumn };
     if (project) separator.value = result.delimiter === "\t" ? "tab" : result.delimiter;
     byId("project-open-status").textContent = "";
     page = 0;
@@ -168,38 +171,48 @@
     }
   }
 
-  async function saveProject({ name, context, dashboard }, mode) {
-    const project = {
-      name, source: context.dataset.source, changes: preparation.appliedChanges(),
+  function projectDefinition({ name, context, dashboard }) {
+    const changes = preparation.appliedChanges();
+    return {
+      name, source: context.dataset.source, changes, cleaningRules: TallyRefresh.rememberedRules({ context, changes }),
+      ...(context.dataset.currencyByColumn && { currencyByColumn: context.dataset.currencyByColumn }),
       mapping: context.mapping, dateOrder: context.dateOrder, refundMode: context.refundMode,
       groupCol: context.groupCol, period: context.period, dashboard,
     };
+  }
+
+  async function saveProject(snapshot, mode) {
+    const { name, context } = snapshot;
+    const project = projectDefinition(snapshot);
     if (mode === "local") await TallyProjects.saveLocal(project);
     else TallyDownloads.download(TallyDownloads.fileStem(name) + ".dataclue.json", TallyProjects.encode(project), "application/json");
     context.dataset.projectName = name;
   }
 
+  async function readFile(file) {
+    if (!/\.(csv|tsv|txt)$/i.test(file.name)) throw new Error("Choose a CSV, TSV, or TXT file.");
+    if (file.size > maxBytes) throw new Error("Choose a file smaller than or equal to 8 MiB.");
+    let bytes;
+    try { bytes = await file.arrayBuffer(); }
+    catch { throw new Error("The file could not be read. Choose it again."); }
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch { throw new Error("Export the file as UTF-8 CSV and try again."); }
+    if (text.includes("\0")) throw new Error("Export the file as UTF-8 CSV and try again.");
+    return { text, name: file.name };
+  }
+
   async function importFile(file) {
     cancelRead();
     if (!file) return;
-    if (!/\.(csv|tsv|txt)$/i.test(file.name)) return failed("Choose a CSV, TSV, or TXT file.");
-    if (file.size > maxBytes) return failed("Choose a file smaller than or equal to 8 MiB.");
     const sequence = readSequence;
     preview.setAttribute("aria-busy", "true");
     message("Reading " + file.name + "…");
     try {
-      const bytes = await file.arrayBuffer();
-      if (sequence !== readSequence) return;
-      let text;
-      try {
-        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      } catch {
-        return failed("Export the file as UTF-8 CSV and try again.");
-      }
-      if (text.includes("\0")) return failed("Export the file as UTF-8 CSV and try again.");
-      accept({ text, name: file.name });
-    } catch {
-      if (sequence === readSequence) failed("The file could not be read. Choose it again.");
+      const source = await readFile(file);
+      if (sequence === readSequence) accept(source);
+    } catch (error) {
+      if (sequence === readSequence) failed(error.message);
     } finally {
       if (sequence === readSequence) preview.setAttribute("aria-busy", "false");
     }
@@ -281,6 +294,23 @@
     openMapping: preparation.open,
     onSave: saveProject,
     showRow,
+  });
+  const refresh = TallyRefresh.create({
+    snapshot: () => {
+      const current = sales.currentProject();
+      return current && { ...current, changes: preparation.appliedChanges() };
+    },
+    readFile,
+    apply: (project, reviewed) => {
+      const previous = projectDefinition(sales.currentProject());
+      cancelRead();
+      try { accept(project.source, false, project, reviewed); }
+      catch (error) {
+        const source = previous.source;
+        accept(source, false, previous, TallyCSV.parse(source.text, { delimiter: source.delimiter }));
+        throw error;
+      }
+    },
   });
   accept({ text: sample, name: "sample-sales.csv" }, false);
 })();
