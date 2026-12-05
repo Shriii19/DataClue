@@ -47,6 +47,15 @@
       return (context.currency ? context.currency + " " : "") + TallyAnalytics.formatMoney(value);
     }
 
+    function snapshot() {
+      if (!context || view.hidden) return null;
+      return { name: projectName.value.trim() || defaultName(context), context, dashboard: dashboardSettings() };
+    }
+
+    function defaultName(next) {
+      return next.projectName || next.dataset.name.replace(/\.(csv|tsv|txt)$/i, "").trim().slice(0, 255) || "Sales dashboard";
+    }
+
     function groupHeading() {
       return context.dataset.headers[context.groupCol] || "Category";
     }
@@ -98,7 +107,7 @@
       const changed = newSource || sourceRows !== next.dataset.rows || config !== nextConfig;
       context = next;
       if (newSource || savedDashboard) {
-        projectName.value = next.projectName || next.dataset.name.replace(/\.(csv|tsv|txt)$/i, "").trim().slice(0, 255) || "Sales dashboard";
+        projectName.value = defaultName(next);
         for (const name of widgets) get("toggle-" + name).checked = savedDashboard?.panels[name] ?? true;
         get("trend-type").value = savedDashboard?.trendType || "line";
         get("breakdown-type").value = savedDashboard?.breakdownType || "bar";
@@ -179,7 +188,8 @@
 
     function syncActions(invalidDates = start.validity.badInput || end.validity.badInput || datesReversed()) {
       for (const mode of ["local", "file"]) get("save-" + mode).disabled = invalidDates || Boolean(pendingSave);
-      get("export-filtered").disabled = get("export-tableau").disabled = invalidDates;
+      for (const kind of ["filtered", "tableau", "html"]) get("export-" + kind).disabled = invalidDates;
+      document.getElementById("choose-refresh").disabled = invalidDates;
     }
 
     function announce(message, error = false) {
@@ -199,7 +209,7 @@
       syncActions();
       announce("");
       try {
-        await onSave({ name, context, dashboard: dashboardSettings() }, mode);
+        await onSave(snapshot(), mode);
         if (pendingSave === operation) {
           announce(mode === "local" ? "Saved “" + name + "” in this browser." : "Started downloading the project file for “" + name + "”.");
         }
@@ -218,7 +228,11 @@
       const stem = TallyDownloads.fileStem(projectName.value.trim() || dataset.name);
       try {
         let filename, content, mime;
-        if (kind === "tableau") {
+        if (kind === "html") {
+          filename = stem + ".html";
+          mime = "text/html;charset=utf-8";
+          content = TallyOfflineReport.build({ ...snapshot(), report });
+        } else if (kind === "tableau") {
           filename = stem + ".twbx";
           mime = "application/octet-stream";
           content = TallyTableau.build({ filename: dataset.name, rows: report.entries, currency, groupLabel: groupHeading() });
@@ -333,7 +347,7 @@
 
     get("back").addEventListener("click", () => { close(); onBack(); });
     for (const mode of ["local", "file"]) get("save-" + mode).addEventListener("click", () => saveProject(mode));
-    for (const kind of ["preview", "filtered", "tableau"]) get("export-" + kind).addEventListener("click", () => exportData(kind));
+    for (const kind of ["preview", "filtered", "tableau", "html"]) get("export-" + kind).addEventListener("click", () => exportData(kind));
     get("clear").addEventListener("click", resetFilters);
     for (const date of [start, end]) date.addEventListener("change", () => { requireDate = false; calculate(); });
     category.addEventListener("change", () => { categoryIndex = category.value; calculate(); });
@@ -359,7 +373,7 @@
       for (const name of ["trend", "breakdown", "records-head", "records-body", "category"]) get(name).replaceChildren();
     }
 
-    return { open, close, sourceChanged };
+    return { open, close, sourceChanged, snapshot };
   }
 
   globalThis.TallyDashboard = { create };
