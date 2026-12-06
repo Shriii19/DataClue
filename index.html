@@ -8,20 +8,22 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css?v=3">
   <link rel="stylesheet" href="sales-charts.css">
-  <link rel="stylesheet" href="dashboard.css?v=2">
+  <link rel="stylesheet" href="dashboard.css?v=3">
   <script defer src="csv.js?v=2"></script>
   <script defer src="mapping.js?v=2"></script>
-  <script defer src="cleaning.js?v=3"></script>
+  <script defer src="cleaning.js?v=4"></script>
   <script defer src="preparation.js?v=5"></script>
-  <script defer src="analytics.js?v=5"></script>
-  <script defer src="sales-charts.js"></script>
+  <script defer src="analytics.js?v=6"></script>
+  <script defer src="sales-charts.js?v=2"></script>
   <script defer src="dashboard-data.js?v=3"></script>
-  <script defer src="projects.js?v=2"></script>
+  <script defer src="projects.js?v=4"></script>
   <script defer src="downloads.js?v=1"></script>
   <script defer src="tableau-export.js?v=1"></script>
-  <script defer src="dashboard-widgets.js?v=4"></script>
-  <script defer src="sales-report.js?v=7"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="offline-report.js"></script>
+  <script defer src="refresh.js?v=2"></script>
+  <script defer src="dashboard-widgets.js?v=5"></script>
+  <script defer src="sales-report.js?v=9"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -351,16 +353,35 @@
             </section>
             <section aria-labelledby="project-export-title">
               <h2 class="panel-title" id="project-export-title">Export results</h2>
-              <p class="hint">The full CSV includes every preview row. The filtered CSV and workbook include every row used in the dashboard totals.</p>
+              <p class="hint">The full CSV includes every preview row. The other downloads use the rows included in your filtered totals.</p>
               <div class="project-actions">
                 <button class="btn btn-secondary" id="dashboard-export-preview" type="button">Full data CSV</button>
                 <button class="btn btn-secondary" id="dashboard-export-filtered" type="button">Filtered sales CSV</button>
+                <button class="btn btn-secondary" id="dashboard-export-html" type="button">Download dashboard (.html)</button>
                 <button class="btn btn-secondary" id="dashboard-export-tableau" type="button">Tableau workbook (.twbx)</button>
               </div>
-              <p class="hint">The Tableau 2026.2 workbook includes a net sales total and a breakdown by group. CSV downloads prefix formula-like text with an apostrophe.</p>
+              <p class="hint">Open the HTML file offline to explore the charts and their source records. The Tableau 2026.2 workbook includes a net sales total and a breakdown by group. CSV downloads prefix formula-like text with an apostrophe.</p>
             </section>
           </div>
           <p class="project-feedback" id="dashboard-save-status" role="status"></p>
+        </details>
+
+        <details class="panel project-tools" id="refresh-tools">
+          <summary>Run this report again</summary>
+          <div class="refresh-content">
+            <p class="hint">Choose your next sales export to reuse this dashboard. Review the columns and dates before replacing the current data.</p>
+            <button class="btn btn-secondary" id="choose-refresh" type="button">Choose next sales file</button>
+            <input type="file" id="refresh-file" accept=".csv,.tsv,.txt" hidden>
+            <p id="refresh-message" role="status"></p>
+            <div id="refresh-review" hidden>
+              <div id="refresh-mapping"></div>
+              <div id="refresh-cleaning"></div>
+              <div class="project-actions">
+                <button class="btn btn-primary" id="confirm-refresh" type="button">Replace data and run report</button>
+                <button class="btn btn-secondary" id="cancel-refresh" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
         </details>
 
         <section class="panel dashboard-controls" aria-labelledby="dashboard-filters-title">
