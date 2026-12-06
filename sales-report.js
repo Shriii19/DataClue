@@ -124,8 +124,8 @@
     }
 
     function recalculate() {
-      currency = TallyAnalytics.headerCurrency(dataset.headers[mapping.amount]);
-      const refundCurrency = TallyAnalytics.headerCurrency(dataset.headers[mapping.refund]);
+      currency = TallyAnalytics.columnCurrency(dataset, mapping.amount);
+      const refundCurrency = TallyAnalytics.columnCurrency(dataset, mapping.refund);
       const mismatch = refundMode.value === "subtract" && currency && refundCurrency && currency !== refundCurrency;
       const ready = !mismatch && Number.isInteger(mapping.amount) && (!Number.isInteger(mapping.refund) || refundMode.value !== "");
       el("analysis-body").hidden = !ready;
@@ -401,7 +401,7 @@
       open(project);
       openDashboard(project);
     }
-    return { sourceChanged, restore };
+    return { sourceChanged, restore, currentProject: dashboard.snapshot };
   }
 
   globalThis.TallySalesReport = { create };
