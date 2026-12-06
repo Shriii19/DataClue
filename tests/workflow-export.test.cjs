@@ -10,6 +10,8 @@ const cleaning = require("../cleaning.js");
 const dashboard = require("../dashboard-data.js");
 const downloads = require("../downloads.js");
 const tableau = require("../tableau-export.js");
+const refresh = require("../refresh.js");
+const offline = require("../offline-report.js");
 const unpack = require("./support/unpack-workbook.cjs");
 
 const source = {
@@ -25,6 +27,45 @@ const source = {
     "0011;2026-03-02;1;;(Blank);literal category name",
   ].join("\r\n"),
 };
+
+test("the next-week example reconciles the refreshed project, filtered CSV and offline dashboard", () => {
+  const old = parse('Order ID,Date,Product,Units,Net sales (INR),Category\n00103,2026-08-04,Throw,1,"1,450.00",Home\n00111,2026-08-09,Throw,2,2900,Home');
+  const mapping = suggest(old.headers);
+  const config = { mapping, groupCol: 5, dateOrder: "dmy", period: "7", refundMode: "net" };
+  const snapshot = {
+    name: "Weekly sales", context: { ...config, dataset: old, range: { start: "2026-08-03", end: "2026-08-09" } },
+    changes: cleaning.inspect(old.rows, mapping, config).changes,
+    dashboard: { start: "2026-08-03", end: "2026-08-09", requireDate: false, category: "Home",
+      panels: { kpis: true, trend: true, breakdown: true, records: true }, trendType: "line", breakdownType: "pie" },
+  };
+  const name = "sample-sales-next-week.csv";
+  const next = { name, text: readFileSync(join(__dirname, name), "utf8") };
+  const data = parse(next.text);
+  const matches = refresh.columnMatches(snapshot.context, data.headers);
+  const renamed = matches.find(item => item.name === "Category");
+  assert.equal(renamed.next, null);
+  renamed.next = data.headers.indexOf("Department");
+  const settings = refresh.settings(snapshot.context, matches, data.headers);
+  const edits = cleaning.inspect(data.rows, settings.mapping, settings).changes;
+  assert.deepEqual(edits.map(edit => [edit.row, edit.after]), [[1, "1500.00"]]);
+  const reviewed = refresh.review(snapshot, data, next, settings, edits, refresh.coverage(old.rows, mapping.date, "dmy"));
+  assert.match(reviewed.notes.join(" "), /overlap.*2026-08-09/);
+  const saved = projects.decode(projects.encode(reviewed.project));
+  assert.deepEqual([saved.dashboard.start, saved.dashboard.end, saved.dashboard.category], ["2026-08-09", "2026-08-15", "Home"]);
+  const dataset = parse(saved.source.text, { delimiter: saved.source.delimiter });
+  dataset.name = saved.source.name;
+  dataset.rows = cleaning.apply(dataset.rows, saved.changes);
+  const report = dashboard.create(dataset.rows, saved.mapping, saved).filter(saved.dashboard);
+  assert.deepEqual(report.current, { net: 500000n, orders: 2, aov: 250000n, rowCount: 3 });
+  const filtered = parse(downloads.filteredCSV(dataset, report.entries, "INR"));
+  assert.deepEqual(filtered.rows.map(row => row[1]), ["00111", "00121", "00121"]);
+  const html = offline.build({ name: saved.name, context: { ...saved, dataset, currency: "INR" }, dashboard: saved.dashboard, report });
+  const embedded = JSON.parse(html.match(/<script id="report-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(embedded.records.map(row => row.row), [1, 2, 3]);
+  assert.equal(embedded.current.net, "500000");
+  assert.equal(embedded.dashboard.breakdownType, "pie");
+  assert.ok(!html.includes("00122"));
+});
 
 function roundTrip(t, filters) {
   const parsed = parse(source.text, { delimiter: source.delimiter });
