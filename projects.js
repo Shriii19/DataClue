@@ -85,12 +85,24 @@
     const { source, dateOrder, refundMode, groupCol, period, dashboard } = project;
     const parsed = readSource(source);
     const mapping = readMapping(project.mapping, parsed.headers.length);
+    if (Object.hasOwn(project, "currencyByColumn")) {
+      const units = project.currencyByColumn;
+      check(object(units) && Object.keys(units).length <= 2, "The project's confirmed currencies are invalid.");
+      parsed.currencyByColumn = {};
+      for (const [key, unit] of Object.entries(units)) {
+        const index = Number(key);
+        check(String(index) === key && indexIn(index, parsed.headers.length) && typeof unit === "string" &&
+          unit.length === 3 && analytics.headerCurrency(unit) === unit && !analytics.headerCurrency(parsed.headers[index]),
+          "A confirmed currency requires a valid currency code and an unlabeled source column.");
+        parsed.currencyByColumn[index] = unit;
+      }
+    }
     check(["auto", "dmy", "mdy"].includes(dateOrder), "The project's date interpretation is invalid.");
     check(["net", "subtract"].includes(refundMode), "The project's refund treatment is invalid.");
     if (refundMode === "subtract") {
       check(mapping.refund !== null, "Subtracting refunds requires a refund column.");
-      const salesCurrency = analytics.headerCurrency(parsed.headers[mapping.amount]);
-      const refundCurrency = analytics.headerCurrency(parsed.headers[mapping.refund]);
+      const salesCurrency = analytics.columnCurrency(parsed, mapping.amount);
+      const refundCurrency = analytics.columnCurrency(parsed, mapping.refund);
       check(!salesCurrency || !refundCurrency || salesCurrency === refundCurrency, "The sales and refund columns use different currencies.");
     }
     check(["all", "7", "30"].includes(period) && (period === "all" || mapping.date !== null), "The project's reporting period is invalid.");
@@ -123,11 +135,26 @@
       check(row !== -1, "The saved category is absent from the data.");
       view.categoryRow = row;
     }
-    return {
+    const result = {
       name: project.name, source: { name: source.name, text: source.text, delimiter: source.delimiter },
       mapping, changes: packed ? changes : changes.map(change => [change.row * parsed.headers.length + change.col, change.after]),
       dateOrder, refundMode, groupCol, period, dashboard: view,
     };
+    if (parsed.currencyByColumn) result.currencyByColumn = parsed.currencyByColumn;
+    if (Object.hasOwn(project, "cleaningRules")) {
+      const rules = project.cleaningRules;
+      check(Array.isArray(rules) && rules.length <= fieldNames.length * 3, "The project's cleaning rules are invalid.");
+      const seen = new Set();
+      result.cleaningRules = rules.map(rule => {
+        check(object(rule) && fieldNames.includes(rule.role) && mapping[rule.role] !== null && cleaning.validRule(rule.role, rule.reason),
+          "A saved cleaning rule does not match its mapped field.");
+        const key = rule.role + "/" + rule.reason;
+        check(!seen.has(key), "The project contains a duplicate cleaning rule.");
+        seen.add(key);
+        return { role: rule.role, reason: rule.reason };
+      });
+    }
+    return result;
   }
 
   function encode(project) {
