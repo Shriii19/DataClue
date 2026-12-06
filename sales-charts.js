@@ -1,4 +1,4 @@
-(() => {
+(function salesCharts() {
   "use strict";
 
   const colors = ["#145d50", "#cc7943", "#427a98", "#a0b269", "#8d7297", "#c7a34a"];
@@ -243,7 +243,8 @@
     root.append(details);
   }
 
-  const api = { draw };
+  // Embed this same renderer in a downloaded HTML report that opens from disk.
+  const api = { draw, standaloneSource: () => "(" + salesCharts.toString() + ")();" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.TallySalesCharts = api;
 })();
