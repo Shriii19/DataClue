@@ -2,6 +2,10 @@
 
 DataClue turns a sales spreadsheet into a dashboard you can check against the original rows. Import a CSV, review suggested corrections, and explore net sales, order counts, and average order value by date or category. The app processes your data in your browser and works offline without an account or API key.
 
+[![Sample dashboard showing ₹5,600 in Home sales across four orders. Open the screenshot walkthrough.](./docs/images/dashboard.jpg)](./img.md)
+
+[See how DataClue works in six screenshots](./img.md)
+
 ## Run locally
 
 Open [index.html](./index.html) in a modern browser. The sample sales file is already loaded. The app uses plain HTML, CSS, and JavaScript, so you can run it directly without installing dependencies.
@@ -20,6 +24,8 @@ Open [DataClue on localhost](http://localhost:8749/). Use the same browser and a
 2. Select **Review cleaning**, then **Select all changes** and **Apply 4 changes**. You can inspect the before-and-after values or use **Undo cleaning** to restore the imported values.
 3. Select **Analyze sales** and set **Reporting period** to **Latest 7 days**. The cleaned sample shows **₹11,380.00** in net sales for 3–9 August 2026. The window ends on the latest usable date in the file.
 4. Select **Build dashboard** and choose **Home** under **Category**. You should see **₹5,600.00** in net sales across **4 orders**, averaging **₹1,400.00** per order. Click the net sales total to see the four contributing rows. Select a row number to jump to it in the preview.
+
+[![The four source rows behind the ₹5,600 total. Open this step in the walkthrough.](./docs/images/records.jpg)](./img.md#5-trace-a-total-back-to-the-orders)
 
 ## Use your own data
 
