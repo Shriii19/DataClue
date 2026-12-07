@@ -50,6 +50,32 @@ function findClass(root, name) {
   return [...(root.className === name ? [root] : []), ...root.children.flatMap(el => findClass(el, name))];
 }
 
+test("a generic offline report retains exact values, missing groups and only the requested columns", () => {
+  const { parse } = require("../csv.js");
+  const { summarize } = require("../dataset-analysis.js");
+  const { build } = require("../dataset-html.js");
+  const dataset = parse("Site,Depth,Notes\nR&D <East>,9007199254740993.125,private memo\nWest,,private memo\nNorth,0,ok\nNorth,unknown,ok");
+  const summary = summarize(dataset, { groupCol: 0, valueCol: 1, operation: "mean" });
+  const html = build({ name: "Depth study", groupLabel: "Site", metricLabel: "Average of Depth", type: "bar", summary, pieAllowed: false });
+  assert.doesNotMatch(html, /private memo|R&D <East>|<script[^>]+src=|<link\b/i);
+  const { get, data } = open(html);
+  assert.equal(get("source").textContent, "Depth study");
+  assert.equal(get("pie-choice").disabled, true);
+  assert.match(get("coverage").textContent, /2 included rows.*1 missing value.*1 nonnumeric value/);
+  assert.equal(get("omitted").hidden, false);
+  assert.deepEqual(Object.fromEntries(data.rows.map(([group, , formatted]) => [group, formatted])), {
+    "R&D <East>": "9007199254740993.125", North: "0", West: summary.format(null),
+  });
+  get("display").value = "table";
+  get("display").events.change();
+  assert.equal(get("omitted").hidden, true);
+  assert.equal(findClass(get("chart"), "sc-table").length, 1);
+  const table = findClass(get("chart"), "sc-table")[0];
+  const tableCells = node => [node.textContent, ...node.children.flatMap(tableCells)];
+  assert.ok(tableCells(table).includes("9007199254740993.125"));
+  assert.ok(tableCells(table).includes("—"));
+});
+
 test("the portable report stores only contributing records and mapped fields, and preserves hostile text safely", () => {
   const value = '</ScRiPt><img src=x onerror="throw 1"><script>alert(1)</script>';
   const rows = [

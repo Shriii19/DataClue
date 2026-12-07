@@ -91,9 +91,10 @@
       parsed.currencyByColumn = {};
       for (const [key, unit] of Object.entries(units)) {
         const index = Number(key);
+        const headerUnit = analytics.headerCurrency(parsed.headers[index]);
         check(String(index) === key && indexIn(index, parsed.headers.length) && typeof unit === "string" &&
-          unit.length === 3 && analytics.headerCurrency(unit) === unit && !analytics.headerCurrency(parsed.headers[index]),
-          "A confirmed currency requires a valid currency code and an unlabeled source column.");
+          unit.length === 3 && analytics.headerCurrency(unit) === unit && (!headerUnit || headerUnit === unit),
+          "A confirmed currency requires a valid currency code consistent with the source column.");
         parsed.currencyByColumn[index] = unit;
       }
     }

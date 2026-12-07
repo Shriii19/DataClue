@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const commonJS = typeof module !== "undefined" && module.exports;
+  const { headerCurrency } = commonJS ? require("./analytics.js") : globalThis.TallyAnalytics;
   const fields = [
     { key: "orderId", label: "Order ID", aliases: ["order id", "order number", "order no", "invoice id", "invoice number"] },
     { key: "date", label: "Sale date", aliases: ["date", "sale date", "sales date", "order date", "transaction date", "invoice date"] },
@@ -15,10 +17,19 @@
     const counts = new Map();
     headers.forEach((header, index) => {
       const name = header.replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
         .toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9]+/g, " ").trim();
-      const withoutCurrency = name.replace(/ (inr|usd|eur|gbp|cad|aud|jpy)$/, "");
-      const monetaryMatch = aliases.get(withoutCurrency);
-      const key = aliases.get(name) || (["amount", "refund"].includes(monetaryMatch) && monetaryMatch);
+      let key = aliases.get(name);
+      if (!key) {
+        const currency = headerCurrency(header).toLowerCase();
+        const words = name.split(" ");
+        const at = words.indexOf(currency);
+        if (currency && at !== -1) {
+          words.splice(at, 1);
+          const field = aliases.get(words.join(" "));
+          if (field === "amount" || field === "refund") key = field;
+        }
+      }
       if (!key) return;
       counts.set(key, (counts.get(key) || 0) + 1);
       mapping[key] = counts.get(key) === 1 ? index : null;
@@ -125,6 +136,6 @@
   }
 
   const api = { suggest, mount };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (commonJS) module.exports = api;
   else globalThis.TallyMapping = api;
 })();

@@ -125,6 +125,7 @@
       return;
     }
     if (!reviewed) refresh.reset();
+    explorer.sourceChanged();
     active = { ...result, name: source.name, source: { name: source.name, text: source.text, delimiter: result.delimiter },
       projectName: project?.name, cleaningRules: project?.cleaningRules, ruleMapping: project?.mapping,
       currencyByColumn: project?.currencyByColumn };
@@ -266,7 +267,7 @@
     dropzone.classList.remove("is-over");
     if (event.dataTransfer.files.length !== 1) {
       cancelRead();
-      return failed("Drop one sales export at a time.");
+      return failed("Drop one data file at a time.");
     }
     importFile(event.dataTransfer.files[0]);
   });
@@ -289,9 +290,11 @@
   byId("previous-cols").addEventListener("click", () => { columnPage--; renderTable(); });
   byId("next-cols").addEventListener("click", () => { columnPage++; renderTable(); });
   const preparation = TallyPreparation.create({ updatePreview, showRow });
+  const explorer = TallyDatasetExplorer.create({ getDataset: () => active });
   const sales = TallySalesReport.create({
     getContext: () => ({ dataset: active, ...preparation.settings() }),
     openMapping: preparation.open,
+    onExploreData: explorer.open,
     onSave: saveProject,
     showRow,
   });

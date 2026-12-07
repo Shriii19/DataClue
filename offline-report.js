@@ -242,7 +242,7 @@ thead { color:#496058;background:#f7f9f6 }
 .sc-dot { width:.7rem;height:.7rem;border-radius:50% }.sc-legend-value { grid-column:2 }
 `;
 
-  const api = { build };
+  const api = { build, styles };
   if (commonJS) module.exports = api;
   else globalThis.TallyOfflineReport = api;
 })();

@@ -1,0 +1,19 @@
+#dataset-view {
+  --report-inset: clamp(1rem, 2vw, 1.6rem);
+  padding-bottom: 3.5rem;
+}
+#dataset-source, #dataset-summary-title, #dataset-status { overflow-wrap: anywhere; }
+.dataset-results {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: var(--report-inset);
+}
+.dataset-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+#dataset-chart { min-width: 0; }

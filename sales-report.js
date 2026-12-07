@@ -26,7 +26,7 @@
     return (value > 0 ? "+" : "") + format(value);
   }
 
-  function create({ getContext, openMapping, showRow, onSave }) {
+  function create({ getContext, openMapping, showRow, onSave, onExploreData }) {
     const view = el("analysis-view");
     const period = el("sales-period");
     const refundMode = el("refund-mode");
@@ -135,9 +135,12 @@
         report = null;
         if (mismatch) message.textContent = "Sales use " + currency + " and refunds use " + refundCurrency +
           ". To subtract refunds, map a refund column in " + currency + ".";
-        else message.textContent = Number.isInteger(mapping.amount)
-          ? "Choose how your sales amounts account for refunds to calculate this report."
-          : "Use Back to mapping to choose the column that holds each row’s sales amount.";
+        else if (Number.isInteger(mapping.amount)) {
+          message.textContent = "Choose how your sales amounts account for refunds to calculate this report.";
+        } else {
+          message.textContent = "Use Back to mapping to choose a sales amount, or explore this dataset by its own columns. ";
+          message.append(action("Explore data", () => { goToPreview(); onExploreData(); }));
+        }
         return;
       }
       report = TallyAnalytics.build(dataset.rows, mapping, {

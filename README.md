@@ -1,10 +1,10 @@
 # DataClue
 
-DataClue is a browser app that turns a sales CSV into an interactive dashboard. Review suggested corrections, compare net sales and order counts, and click a total to see the rows behind it. You can download the dashboard and open it offline. Your sales data stays in your browser during analysis, and you don’t need an account or API key.
+DataClue helps you explore a CSV in your browser. Group survey responses, total inventory by category, or compare measurements in a chart or table. For sales exports, you can also review suggested corrections, track net sales and orders, trace a total back to its source rows, and download an offline dashboard. Your data stays in your browser during analysis, and you don’t need an account or API key.
 
 ## Tech stack
 
-DataClue uses **HTML, CSS, and plain JavaScript** for the interface, data cleaning, calculations, and charts. **IndexedDB** stores projects you choose to save in your browser. The automated tests use the **Node.js** built-in test runner.
+DataClue uses **HTML, CSS, and plain JavaScript** for the interface, column summaries, data cleaning, and charts. **IndexedDB** stores sales projects you choose to save in your browser. The automated tests use the **Node.js** built-in test runner.
 
 ## Run locally
 
@@ -20,7 +20,18 @@ python -m http.server 8749 --bind 127.0.0.1
 
 Open [DataClue on localhost](http://localhost:8749/). Use the same browser and address each time to access your browser save.
 
+## Explore a dataset
+
+Choose a file, or use **Paste data** and select **Preview rows**. Select **Explore data** and use **Group by** to pick the column you want to compare. Choose **All rows** for one result across the whole file.
+
+- **Inventory.** Open the [inventory CSV](./examples/inventory.csv). Group by **Category**, set **Calculation** to **Sum**, and choose **Units on hand** as the **Value column**. You should see 42 units of Hardware, 12 of Office, and 36 of Safety.
+- **Survey responses.** Open the [survey CSV](./examples/survey.csv). Group by **Experience** and use **Row count**. The seven responses split into four *Helpful*, two *Neutral*, and one *Needs work*. This also works with a file containing only text.
+
+Use **Display** to switch between a bar chart and a table. Pie charts are also available for counts and sums. Select **Download summary CSV** to save the grouped results, or **Download HTML report** to open an interactive copy offline. The HTML contains the group labels and calculated results.
+
 ## Try the sample
+
+The import screen opens with the sales sample. If another file is loaded, choose **Load sample sales** to follow this walkthrough.
 
 1. Select **Map and clean**. Under **Date interpretation**, choose **Day first (DD/MM/YYYY)** so the sample date `06/08/2026` is read as 6 August.
 2. Select **Review cleaning**, then **Select all changes** and **Apply 4 changes**. You can inspect the before-and-after values or use **Undo cleaning** to restore the imported values.
@@ -33,7 +44,7 @@ Open [DataClue on localhost](http://localhost:8749/). Use the same browser and a
 
 Choose a UTF-8 `.csv`, `.tsv`, or `.txt` file with a header row, or use **Paste data**. DataClue detects commas, tabs, and semicolons. If the preview splits a column incorrectly, choose the **Column separator** yourself. Each import supports up to 8 MiB and 1,000,000 cells, including the header.
 
-Map a **sales amount** to calculate net sales. Add an **order ID** for distinct order counts and average order value, a **sale date** for trends, and a **product** or category column for a breakdown. Each included row contributes its line amount. Multiple lines with the same order ID count as one order, and exact duplicate rows are flagged for review.
+For a sales export, use **Map and clean** and map a **sales amount** to calculate net sales. Add an **order ID** for distinct order counts and average order value, a **sale date** for trends, and a **product** or category column for a breakdown. Each included row contributes its line amount. Multiple lines with the same order ID count as one order, and exact duplicate rows are flagged for review.
 
 If the file has a separate refund column, choose **Sales amount already net** when refunds are already reflected in the sales amount. Choose **Subtract separate refunds** to deduct the absolute value of each refund. **Inspect excluded rows** explains which records were left out of a calculation and why.
 
@@ -44,7 +55,7 @@ If the file has a separate refund column, choose **Sales amount already net** wh
 3. Select the cleaning rules you want to apply to matching cells. If a previously approved rule has no matches this week, leave it checked to keep it for a later file. If your selected category is missing, you can cancel or explicitly switch to all categories.
 4. Select **Replace data and run report**. Every total now uses the new export alone, including when it repeats orders from the earlier file. Save the refreshed project if you want to reopen it later.
 
-To try this with the sample, follow **Try the sample** above and choose [the next weekly export](./tests/sample-sales-next-week.csv). Match the old **Category** column to **Department**, keep the latest seven days, and apply the suggested amount cleanup. The files overlap on 9 August. The refreshed **Home** total is **₹5,000.00** across **2 orders**, averaging **₹2,500.00**. Open the net sales total to see the three lines. Two belong to order `00121`.
+To try this with the sample, follow [Try the sample](#try-the-sample) and choose [the next weekly export](./tests/sample-sales-next-week.csv). Match the old **Category** column to **Department**, keep the latest seven days, and apply the suggested amount cleanup. The files overlap on 9 August. The refreshed **Home** total is **₹5,000.00** across **2 orders**, averaging **₹2,500.00**. Open the net sales total to see the three lines. Two belong to order `00121`.
 
 ## Save and export
 
