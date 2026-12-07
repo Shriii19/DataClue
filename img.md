@@ -1,5 +1,3 @@
-[README](./README.md) · **Images**
-
 # From sales CSV to dashboard
 
 How much did the **Home** category sell in the latest week, and which orders made up that total? Follow the built-in sample from import to an offline report.
@@ -41,3 +39,5 @@ On the dashboard, expand **Save and export** and select **Download dashboard (.h
 ![Save and export panel with the option to download the dashboard as an HTML file](./docs/images/export.jpg)
 
 **Try the next week.** Use **Run this report again** with the [next sample CSV](./tests/sample-sales-next-week.csv). The new file calls its category column **Department**. After matching that column and applying the suggested sales amount cleanup, the refreshed Home total is **₹5,000.00** across **2 orders**. [Follow the refresh steps in the README](./README.md#run-the-report-with-next-weeks-file)
+
+[Back to the README](./README.md)
