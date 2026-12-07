@@ -1,12 +1,16 @@
 # DataClue
 
-DataClue turns a sales spreadsheet into a dashboard you can check against the original rows. Import a CSV, review suggested corrections, and explore net sales, order counts, and average order value by date or category. The app processes your data in your browser and works offline without an account or API key.
+DataClue is a browser app that turns a sales CSV into an interactive dashboard. Review suggested corrections, compare net sales and order counts, and click a total to see the rows behind it. You can download the dashboard and open it offline. Your sales data stays in your browser during analysis, and you don’t need an account or API key.
 
-[![Sample dashboard showing ₹5,600 in Home sales across four orders. Open the screenshot walkthrough.](./docs/images/dashboard.jpg)](./img.md)
+## Tech stack
+
+DataClue uses **HTML, CSS, and plain JavaScript** for the interface, data cleaning, calculations, and charts. **IndexedDB** stores projects you choose to save in your browser. The automated tests use the **Node.js** built-in test runner.
 
 ## Run locally
 
-Open [index.html](./index.html) in a modern browser. The sample sales file is already loaded. The app uses plain HTML, CSS, and JavaScript, so you can run it directly without installing dependencies.
+Download the repository as a ZIP and extract it, or clone it with Git. Open `index.html` from the project folder in your browser. The sample sales file is ready to explore. No installation or build step is required.
+
+[![Sample dashboard showing ₹5,600 in Home sales across four orders. Open the screenshot walkthrough.](./docs/images/dashboard.jpg)](./img.md)
 
 If you prefer a local web address, open a terminal in the project folder and run this command with Python 3 installed.
 
