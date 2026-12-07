@@ -1,10 +1,10 @@
+**README** · [Images](./img.md)
+
 # DataClue
 
 DataClue turns a sales spreadsheet into a dashboard you can check against the original rows. Import a CSV, review suggested corrections, and explore net sales, order counts, and average order value by date or category. The app processes your data in your browser and works offline without an account or API key.
 
 [![Sample dashboard showing ₹5,600 in Home sales across four orders. Open the screenshot walkthrough.](./docs/images/dashboard.jpg)](./img.md)
-
-[See how DataClue works in six screenshots](./img.md)
 
 ## Run locally
 

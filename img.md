@@ -1,6 +1,8 @@
+[README](./README.md) · **Images**
+
 # From sales CSV to dashboard
 
-How much did the **Home** category sell in the latest week, and which orders made up that total? Follow the built-in sample from import to an offline report. [Back to the README](./README.md)
+How much did the **Home** category sell in the latest week, and which orders made up that total? Follow the built-in sample from import to an offline report.
 
 ## 1. Preview the sales file
 
