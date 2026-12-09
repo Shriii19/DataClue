@@ -15,6 +15,17 @@ test("normalizes header spelling, whitespace, and explicit currency labels", () 
   assert.equal(suggest(["Order #"]).orderId, 0);
 });
 
+test("recognizes the same monetary currency labels as sales analysis while preserving ambiguous choices", () => {
+  for (const header of ["USD Sales", "INR Net Sales", "Sales (CHF)", "salesAmountAED", "Net [USD] sales"]) {
+    assert.equal(suggest([header]).amount, 0, header);
+  }
+  assert.equal(suggest(["USDRefundAmount"]).refund, 0);
+  assert.equal(suggest(["USD Sales", "Sales EUR"]).amount, null);
+  assert.equal(suggest(["Date (EUR)"]).date, null);
+  assert.equal(suggest(["Revenue XYZ"]).amount, null);
+  assert.equal(suggest(["Sales in units (CHF)"]).amount, null);
+});
+
 test("leaves duplicated or competing matches for the user to choose", () => {
   assert.deepEqual(suggest(["Order ID", "Order ID", "order-id", "Revenue", "Net sales", "Order date", "Product"]), {
     orderId: null, date: 5, amount: null, product: 6, refund: null,

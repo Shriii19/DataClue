@@ -101,6 +101,13 @@ test("currency labels survive automatic camel-case sales and refund column mappi
   assert.equal(headerCurrency("INRSalesAmount"), "INR");
 });
 
+test("currency labels in qualified headings remain distinct from ordinary sales words", () => {
+  assert.equal(headerCurrency("Sales (USD) before fees"), "USD");
+  assert.equal(headerCurrency("Refunds [eur] issued"), "EUR");
+  assert.equal(headerCurrency("All sales"), "");
+  assert.equal(headerCurrency("Sales (all) before fees"), "ALL");
+});
+
 test("dashboard filter bounds compare calendar years numerically across different widths", () => {
   const dashboard = create([["9999-11-30", "6"], ["2000-01-01", "10"]], { date: 0, amount: 1 });
   assert.equal(compareDates("9999-01-01", "10000-01-01"), -1);

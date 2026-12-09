@@ -7,8 +7,19 @@
   function headerCurrency(header = "") {
     // The mapping screen also accepts camel-case headings such as totalSalesUSD.
     const words = header.replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").toUpperCase().split(/[^A-Z]+/).filter(Boolean);
-    return [words.at(-1), words[0]].find(word => currencies.has(word)) || "";
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").split(/[^a-z]+/i).filter(Boolean);
+    for (const word of [words.at(-1), words[0]]) {
+      // In headings such as "All sales", the ordinary word is not a currency.
+      if (!word || (words.length > 1 && /^(All|all)$/.test(word))) continue;
+      const unit = word.toUpperCase();
+      if (currencies.has(unit)) return unit;
+    }
+    // Exports can qualify a unit, for example "Revenue (USD) before fees".
+    for (const match of header.matchAll(/\(\s*([a-z]{3})\s*\)|\[\s*([a-z]{3})\s*\]/gi)) {
+      const unit = (match[1] || match[2]).toUpperCase();
+      if (currencies.has(unit)) return unit;
+    }
+    return "";
   }
 
   function columnCurrency(dataset, column) {

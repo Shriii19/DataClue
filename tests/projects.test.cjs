@@ -55,6 +55,15 @@ test("projects preserve refund treatment and reject incompatible sales and refun
   const file = JSON.parse(encode(saved));
   file.project.source.text = file.project.source.text.replace("Refund (INR)", "Refund (USD)");
   assert.throws(() => decode(JSON.stringify(file)), /different currencies/);
+
+  file.project.source.text = "Sales (INR) before fees\tRefund [USD] issued\n100\t-12";
+  assert.throws(() => decode(JSON.stringify(file)), /different currencies/);
+  // Older refreshes could store a confirmed unit for what appeared to be an unlabeled column.
+  file.project.source.text = file.project.source.text.replace("USD", "INR");
+  file.project.currencyByColumn = { 0: "INR" };
+  assert.deepEqual(decode(JSON.stringify(file)).currencyByColumn, { 0: "INR" });
+  file.project.currencyByColumn[0] = "EUR";
+  assert.throws(() => decode(JSON.stringify(file)), /consistent with the source column/);
 });
 
 test("invalid or duplicate addresses and edits outside the saved mapping are rejected", () => {
