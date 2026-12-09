@@ -1,0 +1,7 @@
+SKU,Category,Item,Units on hand,Unit mass (kg)
+00101,Hardware,Cable clips,24,0.125
+00102,Hardware,Shelf brackets,18,0.375
+00201,Office,Label rolls,12,0.225
+00202,Office,Folders,0,0.075
+00301,Safety,Hi-vis vests,6,0.240
+00302,Safety,Safety glasses,30,0.060

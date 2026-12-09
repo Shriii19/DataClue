@@ -6,24 +6,28 @@
   <meta name="theme-color" content="#12493f">
   <title>DataClue · Data import</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
   <link rel="stylesheet" href="sales-charts.css">
   <link rel="stylesheet" href="dashboard.css?v=3">
+  <link rel="stylesheet" href="dataset-explorer.css">
   <script defer src="csv.js?v=2"></script>
-  <script defer src="mapping.js?v=2"></script>
   <script defer src="cleaning.js?v=4"></script>
+  <script defer src="analytics.js?v=7"></script>
+  <script defer src="mapping.js?v=3"></script>
   <script defer src="preparation.js?v=5"></script>
-  <script defer src="analytics.js?v=6"></script>
   <script defer src="sales-charts.js?v=2"></script>
   <script defer src="dashboard-data.js?v=3"></script>
-  <script defer src="projects.js?v=4"></script>
+  <script defer src="projects.js?v=5"></script>
   <script defer src="downloads.js?v=1"></script>
   <script defer src="tableau-export.js?v=1"></script>
-  <script defer src="offline-report.js"></script>
+  <script defer src="offline-report.js?v=2"></script>
+  <script defer src="dataset-analysis.js"></script>
+  <script defer src="dataset-html.js"></script>
+  <script defer src="dataset-explorer.js"></script>
   <script defer src="refresh.js?v=2"></script>
   <script defer src="dashboard-widgets.js?v=5"></script>
-  <script defer src="sales-report.js?v=9"></script>
-  <script defer src="app.js?v=6"></script>
+  <script defer src="sales-report.js?v=10"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -53,12 +57,13 @@
       <div id="import-view">
       <div class="page-head page-head-actions">
         <div>
-          <h1 class="page-title">Import sales data</h1>
-          <p class="lede">Bring in your sales records and check the rows before you build a report.</p>
+          <h1 class="page-title">Import a dataset</h1>
+          <p class="lede">Preview your file, then explore its columns or build a sales report.</p>
         </div>
         <div class="stage-actions">
+          <button class="btn btn-primary" id="explore-data" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg>Explore data</button>
           <button class="btn btn-secondary" id="open-preparation" type="button"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Map and clean</button>
-          <button class="btn btn-primary" id="analyze-import" type="button"><svg class="icon" aria-hidden="true"><use href="#i-analysis"/></svg>Analyze sales</button>
+          <button class="btn btn-secondary" id="analyze-import" type="button"><svg class="icon" aria-hidden="true"><use href="#i-analysis"/></svg>Analyze sales</button>
         </div>
       </div>
       <div class="workbench">
@@ -97,6 +102,7 @@
             <span class="sample-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
             <span class="sample-copy"><span class="sample-title">Load sample sales</span><span class="sample-subtitle">Explore a small retail dataset</span></span>
           </button>
+          <p class="hint example-files">Try another dataset. Download the <a href="./examples/inventory.csv" download>inventory CSV</a> or <a href="./examples/survey.csv" download>survey CSV</a>, then choose the file above.</p>
           <div class="resume-project">
             <h3 class="panel-title">Open a saved dashboard</h3>
             <div class="project-actions">
@@ -136,6 +142,50 @@
       </div>
       </div>
 
+      <div id="dataset-view" hidden>
+        <div class="page-head">
+          <div class="prep-navigation">
+            <button class="btn btn-secondary" type="button" id="dataset-back">Back to import</button>
+            <span class="prep-source"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span id="dataset-source"></span></span>
+          </div>
+          <h1 class="page-title" id="dataset-title" tabindex="-1">Dataset explorer</h1>
+          <p class="lede" id="dataset-size"></p>
+        </div>
+        <section class="panel analysis-settings" aria-label="Summary settings">
+          <div class="report-field" id="dataset-group-field"></div>
+          <div class="report-field">
+            <label class="input-label" for="dataset-operation">Calculation</label>
+            <select class="select" id="dataset-operation">
+              <option value="count">Row count</option>
+              <option value="sum">Sum</option>
+              <option value="mean">Average</option>
+              <option value="min">Minimum</option>
+              <option value="max">Maximum</option>
+            </select>
+            <span class="hint" id="dataset-operation-hint" hidden></span>
+          </div>
+          <div class="report-field" id="dataset-value-field" hidden></div>
+          <div class="report-field">
+            <label class="input-label" for="dataset-display">Display</label>
+            <select class="select" id="dataset-display">
+              <option value="bar">Bar chart</option>
+              <option value="pie">Pie chart</option>
+              <option value="table">Table</option>
+            </select>
+          </div>
+        </section>
+        <section class="panel dataset-results" aria-labelledby="dataset-summary-title">
+          <div class="dataset-summary-head">
+            <h2 class="panel-title" id="dataset-summary-title">Summary</h2>
+            <div class="stage-actions">
+              <button class="btn btn-secondary" type="button" id="dataset-export">Download summary CSV</button>
+              <button class="btn btn-secondary" type="button" id="dataset-html">Download HTML report</button>
+            </div>
+          </div>
+          <p class="hint" id="dataset-status" role="status"></p>
+          <div id="dataset-chart"></div>
+        </section>
+      </div>
       <div id="preparation-view" hidden>
         <div class="page-head">
           <div class="prep-navigation">

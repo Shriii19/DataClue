@@ -479,6 +479,8 @@ svg { display: block; flex: none; }
   gap: .6rem;
 }
 .stage-actions .btn { min-height: 44px; }
+.example-files { margin: .75rem 0 0; }
+.example-files a { color: var(--accent); }
 #analysis-view { --report-inset: clamp(1rem, 2vw, 1.6rem); padding-bottom: 3.5rem; }
 #analysis-source { overflow-wrap: anywhere; }
 .analysis-settings, .explore-controls {
