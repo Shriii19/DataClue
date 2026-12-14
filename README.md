@@ -91,3 +91,7 @@ It runs 1,400, 14,000 and 70,000 sales lines through import, mapping, cleaning, 
 ## Pilot with shop owners
 
 For each of three participating owners, use two consecutive sales exports on their own computer. Agree on how refunds count, then check one week's net sales, distinct order count and one category against their own records. Have the owner run the second export and reopen the downloaded HTML without assistance. Time the largest file they typically use, from choosing the file until the dashboard is ready. Record any mismatch and one business decision they could make from the report.
+
+## License
+
+DataClue is licensed under the [MIT License](./LICENSE).
