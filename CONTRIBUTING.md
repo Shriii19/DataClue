@@ -2,6 +2,10 @@
 
 Can you trace a weekly sales total back to the orders that made it up? Try the built-in sample and tell us where you get stuck. To start, open `index.html` from your local copy. [Local setup](./README.md#run-locally)
 
+Ready to make a change? [Jump to the pull request steps](#submit-a-pull-request).
+
+If you're here to contribute code or documentation, [jump to the pull request steps](#submit-a-pull-request).
+
 ## 1. Preview the sample
 
 The import screen starts with 19 sales rows. Look at order `00103` in the preview. Its sales amount is written as `1,450.00`.
@@ -38,8 +42,18 @@ From the dashboard, open **Save and export** and choose **Download dashboard (.h
 
 ![Export options showing the Download dashboard (.html) button](./docs/images/export.jpg)
 
-## Share feedback or a change
+## Share feedback
 
-If a figure differs or a step is confusing, tell us which step, what you expected and what you saw. For a feature idea, describe the question you wanted the dashboard to answer. The built-in sample makes a bug easy for others to reproduce. [Open a GitHub issue](https://github.com/Shriii19/DataClue/issues)
+If a figure differs or a step is confusing, [open an issue](https://github.com/Shriii19/DataClue/issues/new/choose). Include the step, your browser, what you expected and what you saw. For a feature idea, describe the question you wanted the dashboard to answer.
 
-Code, tests and documentation improvements are welcome. For a code change, run `node --test` from the project folder and describe how you checked the result in your pull request.
+Use only the built-in sample or fictional data in issues, screenshots, tests and pull requests. Project files can include the entire original dataset, and exported dashboards can contain individual records. [Report security concerns privately](./SECURITY.md) and follow our [code of conduct](./CODE_OF_CONDUCT.md).
+
+For private local testing, keep datasets and exports in `local-data/` at the repository root. Git ignores that folder. Check the files in your diff before you push.
+
+## Submit a pull request
+
+1. [Fork DataClue](https://github.com/Shriii19/DataClue/fork), clone your fork and open the project folder in a terminal.
+2. Start from an up-to-date `main` and create a branch for your change, for example `git switch -c fix-date-preview`.
+3. Keep the change focused. For a bug fix, add a test that reproduces the problem when possible.
+4. For code changes, use Node.js 24 and run `node --test` from the project folder. There are no packages to install. For interface changes, open `index.html` in a browser and repeat the affected steps with the sample. For documentation changes, check the links and instructions you edited.
+5. Commit your changes and push the branch to your fork with `git push -u origin HEAD`. Open a pull request against `Shriii19/DataClue` on `main`. Describe what changed, link any relevant issue and include your test results or manual checks.
