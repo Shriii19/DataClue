@@ -1,0 +1,38 @@
+name: Bug report
+description: Show us how to reproduce a problem in DataClue.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Use only the built-in sample or fictional data, including in screenshots and exports.
+        [Report security vulnerabilities privately](https://github.com/Shriii19/DataClue/security/advisories/new).
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: Name the sample or paste a few fictional rows, then list your steps and settings.
+      placeholder: |
+        1. Load the sample sales and apply the suggested changes.
+        2. Select Latest 7 days and build the dashboard.
+        3. Filter Category to Home.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the result you saw or the exact error message, with private details removed.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and operating system
+      placeholder: Chrome on Windows 11, opening index.html directly

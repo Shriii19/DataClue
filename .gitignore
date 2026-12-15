@@ -1,0 +1,14 @@
+# Personal datasets, projects and exported workbooks
+/local-data/
+*.dataclue.json
+*.twbx
+
+# Local settings and generated files
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+*.log
+.DS_Store
+Thumbs.db

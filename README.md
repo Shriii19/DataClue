@@ -92,6 +92,12 @@ It runs 1,400, 14,000 and 70,000 sales lines through import, mapping, cleaning, 
 
 For each of three participating owners, use two consecutive sales exports on their own computer. Agree on how refunds count, then check one week's net sales, distinct order count and one category against their own records. Have the owner run the second export and reopen the downloaded HTML without assistance. Time the largest file they typically use, from choosing the file until the dashboard is ready. Record any mismatch and one business decision they could make from the report.
 
+## Contribute
+
+Start with a [good first issue](https://github.com/Shriii19/DataClue/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or [try the sample walkthrough](./CONTRIBUTING.md). The [pull request guide](./CONTRIBUTING.md#submit-a-pull-request) covers setup and testing.
+
+Use only fictional data in public reports and follow the [code of conduct](./CODE_OF_CONDUCT.md). [Report security issues privately](./SECURITY.md).
+
 ## License
 
 DataClue is licensed under the [MIT License](./LICENSE).

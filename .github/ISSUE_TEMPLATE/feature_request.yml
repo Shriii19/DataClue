@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a way to improve DataClue.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Use only the built-in sample or fictional data, including in screenshots and exports.
+        [Report security vulnerabilities privately](https://github.com/Shriii19/DataClue/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Tell us what question you want to answer and where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a useful result look like?
+      description: A small example of the input and the result you want helps us understand the change.
+    validations:
+      required: true
