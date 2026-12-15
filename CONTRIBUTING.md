@@ -55,5 +55,6 @@ For private local testing, keep datasets and exports in `local-data/` at the rep
 1. [Fork DataClue](https://github.com/Shriii19/DataClue/fork), clone your fork and open the project folder in a terminal.
 2. Start from an up-to-date `main` and create a branch for your change, for example `git switch -c fix-date-preview`.
 3. Keep the change focused. For a bug fix, add a test that reproduces the problem when possible.
-4. For code changes, use Node.js 24 and run `node --test` from the project folder. There are no packages to install. For interface changes, open `index.html` in a browser and repeat the affected steps with the sample. For documentation changes, check the links and instructions you edited.
+4. For code changes, use Node.js 24 and run `node --test` from the project folder. There are no packages to install. Run `node --check <file>.js` for JavaScript files you change. CI also checks all top-level JavaScript files for syntax errors.
+   For interface changes, open `index.html` in a browser and repeat the affected steps with the sample. Confirm the page loads, the sample preview contains 19 rows and 6 columns, and there are no browser console or page errors. For documentation changes, check the links and instructions you edited.
 5. Commit your changes and push the branch to your fork with `git push -u origin HEAD`. Open a pull request against `Shriii19/DataClue` on `main`. Describe what changed, link any relevant issue and include your test results or manual checks.
