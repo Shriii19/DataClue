@@ -43,3 +43,9 @@ test("an empty Tableau export retains the sheet definitions and a header-only da
   assert.match(files["Sales.twb"], /<ManifestByVersion\/>/);
   assert.match(files["Sales.twb"], /type="table".*role="measure"/);
 });
+
+test("Tableau captions retain tabs and line breaks after XML attribute normalization", () => {
+  const files = unpack(build({ rows: [], filename: "May\tSales.csv", groupLabel: "City\r\nRegion & Area" }));
+  assert.ok(files["Sales.twb"].includes('caption="May&#9;Sales.csv"'));
+  assert.ok(files["Sales.twb"].includes('caption="Group by City&#13;&#10;Region &amp; Area"'));
+});

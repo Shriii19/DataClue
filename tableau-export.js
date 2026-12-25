@@ -13,7 +13,9 @@
     // XML 1.0 excludes some characters that a CSV may legitimately contain.
     return String(value).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "\uFFFD")
       .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+      .replaceAll('"', "&quot;").replaceAll("'", "&apos;")
+      // Literal whitespace in XML attributes is normalized to spaces by readers.
+      .replaceAll("\t", "&#9;").replaceAll("\n", "&#10;").replaceAll("\r", "&#13;");
   }
 
   function csvText(value) {
